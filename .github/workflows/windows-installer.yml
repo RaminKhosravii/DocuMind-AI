@@ -44,10 +44,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-build.txt
 
-      - name: Run tests
+      - name: Run full verification — pass 1
         run: |
           python -m unittest discover -s tests -v
-          python -m compileall -q app.py ai_engine.py database.py file_processor.py desktop_launcher.py security.py
+          python -m compileall -q .
+
+      - name: Run full verification — pass 2
+        run: |
+          python -m unittest discover -s tests -v
+          python -m compileall -q .
 
       - name: Install and locate Inno Setup
         shell: pwsh
