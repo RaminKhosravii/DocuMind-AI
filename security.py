@@ -48,14 +48,20 @@ def validate_upload(filename: str, data: bytes) -> tuple[str, int]:
                         raise ValueError("فایل‌های فشرده رمزگذاری‌شده پشتیبانی نمی‌شوند.")
                     if info.file_size > 1024 * 1024 and info.compress_size == 0:
                         raise ValueError("ساختار فشرده‌سازی فایل معتبر نیست.")
-                    if info.compress_size and info.file_size / info.compress_size > MAX_COMPRESSION_RATIO:
+                    if (
+                        info.compress_size
+                        and info.file_size / info.compress_size > MAX_COMPRESSION_RATIO
+                    ):
                         raise ValueError("نسبت فشرده‌سازی فایل بیش از حد مجاز است.")
                 required = {
                     ".docx": "word/document.xml",
                     ".xlsx": "xl/workbook.xml",
                     ".pptx": "ppt/presentation.xml",
                 }[extension]
-                if "[Content_Types].xml" not in archive.namelist() or required not in archive.namelist():
+                if (
+                    "[Content_Types].xml" not in archive.namelist()
+                    or required not in archive.namelist()
+                ):
                     raise ValueError("ساختار سند Office معتبر نیست.")
         except BadZipFile as error:
             raise ValueError("فایل Office خراب یا نامعتبر است.") from error

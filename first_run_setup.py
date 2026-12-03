@@ -90,7 +90,8 @@ class FirstRunSetup:
             self.start_ollama()
         if not self.wait_for_api(180):
             raise SetupError(
-                "سرویس Ollama اجرا نشد. لطفاً سیستم را راه‌اندازی مجدد کنید و دوباره DocuMind AI را باز کنید."
+                "سرویس Ollama اجرا نشد. لطفاً سیستم را راه‌اندازی مجدد کنید "
+                "و دوباره DocuMind AI را باز کنید."
             )
 
         for index, model in enumerate(REQUIRED_MODELS):
@@ -143,7 +144,10 @@ class FirstRunSetup:
         check = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
              "-Command", verify_script, str(temp_installer)],
-            capture_output=True, text=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         if check.returncode != 0:
             temp_installer.unlink(missing_ok=True)
@@ -203,7 +207,10 @@ class FirstRunSetup:
 
     def pull_model(self, model, index):
         self.update(f"در حال دریافت مدل {model}…",
-                    "دانلود ممکن است حجیم باشد؛ در صورت قطع اینترنت، Ollama امکان ادامه دانلود را دارد.", 0)
+                    "دانلود ممکن است حجیم باشد؛ در صورت قطع اینترنت، "
+                    "Ollama امکان ادامه دانلود را دارد.",
+                    0,
+                )
         response = requests.post(
             f"{OLLAMA_API}/api/pull",
             json={"model": model, "stream": True},

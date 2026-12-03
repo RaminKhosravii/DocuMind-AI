@@ -47,16 +47,29 @@ def _dpapi(data: bytes, *, decrypt: bool) -> bytes:
     output = _DATA_BLOB()
     crypt32 = ctypes.windll.crypt32
     kernel32 = ctypes.windll.kernel32
-    crypt32.CryptProtectData.argtypes = [ctypes.POINTER(_DATA_BLOB), ctypes.c_wchar_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(_DATA_BLOB)]
+    crypt32.CryptProtectData.argtypes = [
+        ctypes.POINTER(_DATA_BLOB), ctypes.c_wchar_p,
+        ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+        ctypes.c_uint32, ctypes.POINTER(_DATA_BLOB),
+    ]
     crypt32.CryptProtectData.restype = ctypes.c_int
-    crypt32.CryptUnprotectData.argtypes = [ctypes.POINTER(_DATA_BLOB), ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(_DATA_BLOB)]
+    crypt32.CryptUnprotectData.argtypes = [
+        ctypes.POINTER(_DATA_BLOB), ctypes.c_void_p, ctypes.c_void_p,
+        ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32,
+        ctypes.POINTER(_DATA_BLOB),
+    ]
     crypt32.CryptUnprotectData.restype = ctypes.c_int
     kernel32.LocalFree.argtypes = [ctypes.c_void_p]
     kernel32.LocalFree.restype = ctypes.c_void_p
     if decrypt:
-        ok = crypt32.CryptUnprotectData(ctypes.byref(source), None, None, None, None, 0, ctypes.byref(output))
+        ok = crypt32.CryptUnprotectData(
+            ctypes.byref(source), None, None, None, None, 0, ctypes.byref(output)
+        )
     else:
-        ok = crypt32.CryptProtectData(ctypes.byref(source), "DocuMind AI local data key", None, None, None, 0, ctypes.byref(output))
+        ok = crypt32.CryptProtectData(
+            ctypes.byref(source), "DocuMind AI local data key",
+            None, None, None, 0, ctypes.byref(output),
+        )
     if not ok:
         raise OSError("Windows could not protect or unlock the DocuMind data key")
     try:
@@ -145,7 +158,9 @@ def get_connection():
 
 
 def hash_password(password: str, salt: str) -> str:
-    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 600_000).hex()
+    return hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), bytes.fromhex(salt), 600_000
+    ).hex()
 
 
 def initialize_database() -> None:
@@ -191,7 +206,10 @@ def initialize_database() -> None:
             )
         """)
         # Preserve legacy unowned rows; never silently assign one user's files to another.
-        rows = connection.execute("SELECT id, content, file_data, encryption_version FROM documents WHERE encryption_version != 1").fetchall()
+        rows = connection.execute(
+            "SELECT id, content, file_data, encryption_version "
+            "FROM documents WHERE encryption_version != 1"
+        ).fetchall()
         for row in rows:
             if row["encryption_version"] == 1:
                 continue
@@ -200,7 +218,8 @@ def initialize_database() -> None:
             new_content = _encrypt_text(content)
             new_file = _encrypt_bytes(bytes(file_data), b"document-file") if file_data else None
             connection.execute(
-                "UPDATE documents SET content = ?, file_data = ?, encryption_version = 1 WHERE id = ?",
+                "UPDATE documents SET content = ?, file_data = ?, "
+                "encryption_version = 1 WHERE id = ?",
                 (new_content, new_file, row["id"]),
             )
             migration_performed = True
@@ -293,15 +312,28 @@ def get_document_contents(user_id, document_id=None):
     with get_connection() as connection:
         if document_id is None:
             rows = connection.execute(
-                "SELECT id, filename, content, encryption_version FROM documents WHERE user_id = ? ORDER BY id DESC",
+                "SELECT id, filename, content, encryption_version "
+                "FROM documents WHERE user_id = ? ORDER BY id DESC",
                 (user_id,),
             ).fetchall()
         else:
             rows = connection.execute(
-                "SELECT id, filename, content, encryption_version FROM documents WHERE id = ? AND user_id = ?",
+                "SELECT id, filename, content, encryption_version "
+                "FROM documents WHERE id = ? AND user_id = ?",
                 (document_id, user_id),
             ).fetchall()
-    return [{"id": row["id"], "filename": row["filename"], "content": _decrypt_text(row["content"]) if row["encryption_version"] == 1 else (row["content"] or "")} for row in rows]
+    return [
+        {
+            "id": row["id"],
+            "filename": row["filename"],
+            "content": (
+                _decrypt_text(row["content"])
+                if row["encryption_version"] == 1
+                else (row["content"] or "")
+            ),
+        }
+        for row in rows
+    ]
 
 
 def count_readable_documents(user_id, document_id=None):
@@ -329,16 +361,27 @@ def get_document(document_id, user_id):
     return result
 
 
-def add_document(filename, content, user_id, page_count=0, file_data=None, file_type=None, file_size=0):
+def add_document(
+    filename, content, user_id, page_count=0,
+    file_data=None, file_type=None, file_size=0,
+):
     if user_id is None:
         raise ValueError("user_id is required")
     encrypted_content = _encrypt_text(content or "")
     encrypted_file = _encrypt_bytes(bytes(file_data), b"document-file") if file_data else None
     with get_connection() as connection:
         cursor = connection.execute("""
-            INSERT INTO documents (filename, content, page_count, user_id, file_data, file_type, file_size, encryption_version)
+            INSERT INTO documents (
+                filename, content, page_count, user_id, file_data,
+                file_type, file_size, encryption_version
+            )
             VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-        """, (filename, encrypted_content, page_count, user_id, encrypted_file, file_type, file_size))
+        """,
+            (
+                filename, encrypted_content, page_count, user_id,
+                encrypted_file, file_type, file_size,
+            ),
+        )
         return cursor.lastrowid
 
 
@@ -346,7 +389,10 @@ def delete_document(document_id, user_id):
     if user_id is None:
         raise ValueError("user_id is required")
     with get_connection() as connection:
-        connection.execute("DELETE FROM documents WHERE id = ? AND user_id = ?", (document_id, user_id))
+        connection.execute(
+            "DELETE FROM documents WHERE id = ? AND user_id = ?",
+            (document_id, user_id),
+        )
 
 
 def like_pattern(query):
@@ -362,12 +408,18 @@ def search_documents(query, user_id):
         return []
     with get_connection() as connection:
         rows = connection.execute(
-            "SELECT id, filename, content, page_count, created_at, file_type, file_size, encryption_version FROM documents WHERE user_id = ? ORDER BY id DESC",
+            "SELECT id, filename, content, page_count, created_at, "
+            "file_type, file_size, encryption_version "
+            "FROM documents WHERE user_id = ? ORDER BY id DESC",
             (user_id,),
         ).fetchall()
     matches = []
     for row in rows:
-        content = _decrypt_text(row["content"]) if row["encryption_version"] == 1 else (row["content"] or "")
+        content = (
+            _decrypt_text(row["content"])
+            if row["encryption_version"] == 1
+            else (row["content"] or "")
+        )
         if query in row["filename"].casefold() or query in content.casefold():
             matches.append({
                 "id": row["id"],

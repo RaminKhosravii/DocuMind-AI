@@ -1,7 +1,7 @@
-import streamlit as st
-
-from pathlib import Path
 import base64
+from pathlib import Path
+
+import streamlit as st
 
 from security import sanitize_filename, validate_upload
 
@@ -125,7 +125,7 @@ p,label,[data-testid="stCaptionContainer"] {{ color: #c1c8d6; }}
     border-radius: 10px; min-height: 42px; border: 1px solid var(--dm-border);
     font-weight: 600; transition: border-color .18s ease,background .18s ease,transform .18s ease;
 }}
-.stButton > button:hover,.stDownloadButton > button:hover {{ border-color: rgba(139,124,246,.7); transform: translateY(-1px); }}
+.stButton > button:hover,.stDownloadButton > button:hover {{ border-color: rgba(139,124,246,.7); }}
 .stButton > button[kind="primary"],.stFormSubmitButton > button[kind="primary"] {{
     background: linear-gradient(135deg,#8171f1,#6554d8); border: 1px solid rgba(184,174,255,.28); color: white;
 }}
@@ -227,7 +227,6 @@ def show_auth_page():
             submitted = st.form_submit_button(
                 "ورود به حساب",
                 type="primary",
-                icon=":material/login:",
             )
 
             if submitted:
@@ -258,7 +257,6 @@ def show_auth_page():
             submitted = st.form_submit_button(
                 "ساخت حساب",
                 type="primary",
-                icon=":material/person_add:",
             )
 
             if submitted:
@@ -300,7 +298,6 @@ def show_library(user_id):
     if st.button(
         "ذخیره اسناد",
         type="primary",
-        icon=":material/save:",
     ):
         if not uploaded_files:
             st.warning("ابتدا حداقل یک فایل انتخاب کن.")
@@ -370,10 +367,10 @@ def show_library(user_id):
 
     for document in visible:
         expander = st.expander(
-    document_label(document),
-    on_change="rerun",
-    key=f"document_expander_{document['id']}"
-    )   
+            document_label(document),
+            on_change="rerun",
+            key=f"document_expander_{document['id']}",
+        )
 
         if expander.open:
             with expander:
@@ -420,13 +417,11 @@ def show_library(user_id):
                         ),
                         key=f"download_{document['id']}",
                         on_click="ignore",
-                        icon=":material/download:",
                     )
 
                 if st.button(
                     "حذف سند",
                     key=f"delete_{document['id']}",
-                    icon=":material/delete:",
                 ):
                     delete_document(document["id"], user_id)
                     st.session_state.notice = "سند حذف شد."
@@ -441,14 +436,14 @@ def show_chat(user_id):
 
         if st.session_state.get("chat_messages") and st.button(
             "پاک کردن گفتگو",
-            icon=":material/delete_sweep:",
         ):
             st.session_state.chat_messages = []
             st.session_state.pop("suggestion_pills", None)
             st.rerun()
 
     st.caption(
-    f"پاسخ‌ها با مدل محلی {CHAT_MODEL} و فقط از متن اسناد ساخته می‌شوند.")
+        f"پاسخ‌ها با مدل محلی {CHAT_MODEL} و فقط از متن اسناد ساخته می‌شوند."
+    )
 
     if not documents:
         st.info("ابتدا از زبانه اسناد یک فایل اضافه کن.")
@@ -604,7 +599,6 @@ def show_dashboard():
         st.button(
             "خروج از حساب",
             on_click=logout,
-            icon=":material/logout:",
         )
         st.divider()
         st.caption("نسخه ۱.۰")
@@ -621,8 +615,8 @@ def show_dashboard():
 
     library_tab, chat_tab = st.tabs(
         [
-            ":material/folder: اسناد",
-            ":material/chat: گفتگو",
+            "اسناد",
+            "گفتگو",
         ],
         on_change="rerun",
     )

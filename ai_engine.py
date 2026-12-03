@@ -1,13 +1,12 @@
 
+"""Document retrieval and local Ollama response generation."""
+
 import json
-import re
 import math
+import re
+
 import requests
 
-
-# ==================================================
-# 1. CONFIGURATION
-# ==================================================
 
 OLLAMA_BASE_URL = "http://127.0.0.1:11434"
 OLLAMA_SESSION = requests.Session()
@@ -32,10 +31,6 @@ STOPWORDS = {
     "on", "for", "is", "what", "are", "was"
 }
 
-
-# ==================================================
-# 2. TEXT PROCESSING
-# ==================================================
 
 def normalize_text(text):
     """یکسان‌سازی متن فارسی و انگلیسی."""
@@ -111,10 +106,6 @@ def split_into_chunks(text):
 
     return chunks
 
-
-# ==================================================
-# 3. EMBEDDING ENGINE
-# ==================================================
 
 def get_embeddings(texts):
     """تبدیل متن به بردارهای معنایی با Ollama."""
@@ -221,10 +212,6 @@ def cosine_similarity(vector_a, vector_b):
     return dot / (norm_a * norm_b)
 
 
-# ==================================================
-# 4. LEXICAL SEARCH
-# ==================================================
-
 def lexical_scores(question, chunks):
     """امتیازدهی کلمه‌ای با وزن‌دهی IDF."""
 
@@ -314,10 +301,6 @@ def normalize_scores(scores):
         for score in scores
     ]
 
-
-# ==================================================
-# 5. HYBRID RETRIEVAL
-# ==================================================
 
 def rank_chunks(question, chunks, top_k=5):
     """ترکیب جست‌وجوی معنایی و کلمه‌ای."""
@@ -475,10 +458,6 @@ def retrieve_from_documents(
     ]
 
 
-# ==================================================
-# 6. CONVERSATION HISTORY
-# ==================================================
-
 def history_block(history):
 
     if not history:
@@ -517,10 +496,6 @@ def history_block(history):
     )
 
 
-# ==================================================
-# 7. PROMPT ENGINE
-# ==================================================
-
 def normalize_chunks(chunks):
 
     normalized = []
@@ -541,7 +516,6 @@ def normalize_chunks(chunks):
         )
 
     return normalized
-
 
 
 def build_prompt(question, chunks, history=None):
@@ -587,12 +561,6 @@ def build_prompt(question, chunks, history=None):
 
 پاسخ:
 """
-
-
-
-# ==================================================
-# 8. AI STREAMING
-# ==================================================
 
 
 def stream_answer(question, chunks, history=None):
@@ -673,11 +641,6 @@ def stream_answer(question, chunks, history=None):
     except (KeyError, ValueError, TypeError):
         yield "پاسخ دریافتی از هوش مصنوعی معتبر نیست."
 
-
-
-# ==================================================
-# 9. MAIN AI FUNCTION
-# ==================================================
 
 def ask_ai(
     question,
