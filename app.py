@@ -148,6 +148,27 @@ small,.stCaption {{ color: var(--dm-muted) !important; }}
     [data-testid="stMetric"] {{ padding: 11px 12px; }}
     [data-testid="stTabs"] button[role="tab"] {{ padding: 9px 11px; }}
 }}
+
+/* Documents dashboard refresh */
+.dm-page-intro { margin-bottom: 1.1rem; }
+.dm-eyebrow { color: #a99cff; font-size: .82rem; font-weight: 700; letter-spacing: .04em; }
+.dm-upload-title { font-size: 1.08rem; font-weight: 700; color: #f5f3ff; margin-bottom: .25rem; }
+.dm-muted { color: #a6acc0; font-size: .9rem; }
+.dm-file-chip { display: inline-block; margin: .45rem .2rem 0 0; padding: .24rem .65rem; border: 1px solid rgba(155,137,255,.25); border-radius: 999px; color: #d9d2ff; background: rgba(124,103,230,.10); font-size: .78rem; }
+.dm-table-head { color: #9da6bb; font-size: .82rem; font-weight: 700; padding: .2rem .35rem .55rem; }
+.dm-doc-name { color: #f3f4fb; font-weight: 700; overflow-wrap: anywhere; }
+.dm-doc-meta { color: #929bb0; font-size: .78rem; }
+[data-testid="stSidebar"] [role="radiogroup"] { gap: .35rem; }
+[data-testid="stSidebar"] [role="radiogroup"] label { padding: .65rem .8rem; border-radius: 10px; border: 1px solid transparent; }
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: rgba(130,111,239,.16); border-color: rgba(153,137,255,.25); }
+[data-testid="stFileUploader"] section { min-height: 185px; justify-content: center; }
+[data-testid="stFileUploader"] section small { color: #a9a2c8 !important; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-color: rgba(148,137,190,.18) !important; background: rgba(15,18,31,.72); border-radius: 15px; }
+[data-testid="stMain"] .stButton button { min-height: 40px; }
+@media (max-width: 700px) {
+  .dm-table-head { display: none; }
+  [data-testid="stFileUploader"] section { min-height: 150px; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -278,48 +299,75 @@ def show_auth_page():
 
 
 def show_library(user_id):
-    st.header("اسناد")
-    st.caption(
-        "استخراج متن: PDF، DOCX، XLSX، PPTX، TXT، MD، CSV، RTF و LOG. "
-        "بقیه فایل‌ها ذخیره می‌شوند ولی متنشان خوانده نمی‌شود."
+    documents = get_documents(user_id)
+    total_size = sum((document["file_size"] or 0) for document in documents)
+
+    st.markdown(
+        '<div class="dm-page-intro"><div class="dm-eyebrow">DOCUMIND / LIBRARY</div>'
+        '<h1>کتابخانه اسناد</h1>'
+        '<div class="dm-muted">فایل‌هایت را بارگذاری، مدیریت و برای جست‌وجوی هوشمند آماده کن.</div></div>',
+        unsafe_allow_html=True,
     )
 
-    if "uploader_nonce" not in st.session_state:
-        st.session_state.uploader_nonce = 0
+    metric_cols = st.columns(3)
+    metric_cols[0].metric("تعداد کل اسناد", len(documents))
+    metric_cols[1].metric("حجم ذخیره‌شده", format_size(total_size))
+    metric_cols[2].metric("مدل هوش مصنوعی", CHAT_MODEL)
 
-    uploaded_files = st.file_uploader(
-        "فایل‌های موردنظرت را انتخاب کن",
-        type=None,
-        accept_multiple_files=True,
-        max_upload_size=25,
-        key=f"uploader_{st.session_state.uploader_nonce}",
-    )
+    with st.container(border=True):
+        st.markdown('<div class="dm-upload-title">بارگذاری اسناد جدید</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="dm-muted">فایل‌ها را بکش و در کادر رها کن یا برای انتخاب، روی دکمه مرور کلیک کن.</div>'
+            '<span class="dm-file-chip">PDF</span><span class="dm-file-chip">DOCX</span>'
+            '<span class="dm-file-chip">XLSX</span><span class="dm-file-chip">PPTX</span>'
+            '<span class="dm-file-chip">TXT</span><span class="dm-file-chip">MD</span>'
+            '<span class="dm-file-chip">CSV</span><span class="dm-file-chip">RTF</span>'
+            '<span class="dm-file-chip">LOG</span>',
+            unsafe_allow_html=True,
+        )
 
-    if st.button(
-        "ذخیره اسناد",
-        type="primary",
-    ):
-        if not uploaded_files:
-            st.warning("ابتدا حداقل یک فایل انتخاب کن.")
-        else:
+        if "uploader_nonce" not in st.session_state:
+            st.session_state.uploader_nonce = 0
+
+        uploaded_files = st.file_uploader(
+            "فایل‌ها را اینجا رها کن یا انتخاب کن",
+            type=["pdf", "docx", "xlsx", "pptx", "txt", "md", "csv", "rtf", "log"],
+            accept_multiple_files=True,
+            max_upload_size=25,
+            key=f"uploader_{st.session_state.uploader_nonce}",
+            label_visibility="collapsed",
+        )
+
+        upload_col, hint_col = st.columns([1, 2], vertical_alignment="center")
+        with upload_col:
+            save_clicked = st.button(
+                "پردازش و افزودن به کتابخانه",
+                type="primary",
+                use_container_width=True,
+                disabled=not uploaded_files,
+            )
+        with hint_col:
+            st.caption("حداکثر حجم هر فایل: ۲۵ مگابایت · فایل‌ها به حساب کاربری شما اختصاص دارند.")
+
+        if save_clicked:
             saved_count = 0
             warnings = []
 
-            for uploaded_file in uploaded_files:
+            for uploaded_file in uploaded_files or []:
                 try:
                     file_bytes = uploaded_file.getvalue()
                     file_name, file_size = validate_upload(uploaded_file.name, file_bytes)
 
                     try:
-                        content, page_count = extract_text(file_name, file_bytes)
+                        extracted_text, page_count = extract_text(file_name, file_bytes)
                     except ValueError as error:
-                        content = ""
+                        extracted_text = ""
                         page_count = 0
-                        warnings.append(str(error))
+                        warnings.append(f"{file_name}: {error}")
 
                     add_document(
                         filename=file_name,
-                        content=content,
+                        content=extracted_text,
                         page_count=page_count,
                         user_id=user_id,
                         file_data=file_bytes,
@@ -329,76 +377,88 @@ def show_library(user_id):
                     saved_count += 1
 
                 except Exception as error:
-                    warnings.append(
-                        f"خطا در ذخیره فایل {uploaded_file.name}: {error}"
-                    )
+                    warnings.append(f"{uploaded_file.name}: {error}")
 
             if saved_count:
-                st.session_state.notice = f"{saved_count} فایل با موفقیت ذخیره شد."
+                st.session_state.notice = f"{saved_count} فایل با موفقیت به کتابخانه اضافه شد."
                 st.session_state.notice_warn = warnings
                 st.session_state.uploader_nonce += 1
                 st.rerun()
-            elif warnings:
+            else:
                 for warning in warnings:
                     st.error(warning)
 
-    documents = get_documents(user_id)
-    total_size = sum((document["file_size"] or 0) for document in documents)
+    st.markdown("")
+    title_col, search_col = st.columns([1.2, 1], vertical_alignment="bottom")
+    with title_col:
+        st.subheader("اسناد شما")
+        st.caption("مدیریت و مشاهده فایل‌های ذخیره‌شده")
+    with search_col:
+        search_query = st.text_input(
+            "جست‌وجو",
+            placeholder="جست‌وجو بر اساس نام یا متن سند…",
+            label_visibility="collapsed",
+            key="document_search",
+        )
 
-    with st.container(horizontal=True):
-        st.metric("تعداد اسناد", len(documents))
-        st.metric("حجم کل", format_size(total_size))
-
-    search_query = st.text_input(
-        "جست‌وجو در اسناد",
-        placeholder="نام فایل یا عبارتی از متن سند را وارد کن",
-    )
-
-    if search_query.strip():
-        visible = search_documents(search_query.strip(), user_id)
-    else:
-        visible = documents
+    visible = search_documents(search_query.strip(), user_id) if search_query.strip() else documents
 
     if not visible:
         if search_query.strip():
             st.info("سندی با این عبارت پیدا نشد.")
         else:
-            st.info("هنوز سندی به این حساب اضافه نشده است.")
+            st.info("هنوز سندی به کتابخانه اضافه نشده است. از بخش بالا اولین فایل را بارگذاری کن.")
+        return
+
+    header_cols = st.columns([3.2, 1.1, 1.1, 1.5, 0.8])
+    headings = ["نام فایل", "نوع", "صفحات", "تاریخ ثبت", "عملیات"]
+    for column, heading in zip(header_cols, headings):
+        column.markdown(f'<div class="dm-table-head">{heading}</div>', unsafe_allow_html=True)
 
     for document in visible:
-        expander = st.expander(
-            document_label(document),
-            on_change="rerun",
-            key=f"document_expander_{document['id']}",
-        )
+        with st.container(border=True):
+            row = st.columns([3.2, 1.1, 1.1, 1.5, 0.8], vertical_alignment="center")
+            with row[0]:
+                st.markdown(f'<div class="dm-doc-name">{document["filename"]}</div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="dm-doc-meta">{format_size(document["file_size"] or 0)}</div>',
+                    unsafe_allow_html=True,
+                )
+            with row[1]:
+                st.caption((document["file_type"] or "نامشخص").replace(".", "").upper())
+            with row[2]:
+                st.caption(str(document["page_count"] or "—"))
+            with row[3]:
+                st.caption(str(document["created_at"] or "—"))
+            with row[4]:
+                if st.button("حذف", key=f"delete_{document['id']}", help="حذف این سند"):
+                    delete_document(document["id"], user_id)
+                    st.session_state.notice = "سند حذف شد."
+                    st.rerun()
 
-        if expander.open:
-            with expander:
-                if document["page_count"]:
-                    st.write(f"تعداد صفحات: {document['page_count']}")
-
-                st.write(f"تاریخ ثبت: {document['created_at']}")
-
+            with st.expander("مشاهده جزئیات و محتوای سند", expanded=False):
                 full_document = get_document(document["id"], user_id)
-
                 if not full_document:
                     st.warning("این سند دیگر در دسترس نیست.")
                     continue
 
-                file_data = full_document["file_data"]
-                content = full_document["content"] or ""
+                file_data = full_document.get("file_data")
+                extracted_text = full_document.get("content") or ""
 
-                if file_data and full_document["file_type"] == ".pdf":
+                if full_document.get("page_count"):
+                    st.caption(f'تعداد صفحات: {full_document["page_count"]}')
+
+                if file_data and full_document.get("file_type") == ".pdf":
                     st.pdf(
                         bytes(file_data),
                         height=480,
-                        alt=full_document["filename"],
+                        format="application/pdf",
                     )
 
-                if content.strip():
+                if extracted_text.strip():
                     st.text_area(
                         "متن استخراج‌شده",
-                        value=content,
+                        value=extracted_text,
                         height=250,
                         disabled=True,
                         key=f"document_{document['id']}",
@@ -411,21 +471,12 @@ def show_library(user_id):
                         label="دانلود فایل اصلی",
                         data=bytes(file_data),
                         file_name=full_document["filename"],
-                        mime=MIME_TYPES.get(
-                            full_document["file_type"],
-                            "application/octet-stream",
-                        ),
+                        mime=MIME_TYPES.get(full_document["file_type"], "application/octet-stream"),
                         key=f"download_{document['id']}",
                         on_click="ignore",
+                        use_container_width=False,
                     )
 
-                if st.button(
-                    "حذف سند",
-                    key=f"delete_{document['id']}",
-                ):
-                    delete_document(document["id"], user_id)
-                    st.session_state.notice = "سند حذف شد."
-                    st.rerun()
 
 
 def show_chat(user_id):
@@ -589,20 +640,48 @@ def show_chat(user_id):
     })
 
 
+def show_settings(user):
+    st.markdown(
+        '<div class="dm-page-intro"><div class="dm-eyebrow">DOCUMIND / PREFERENCES</div>'
+        '<h1>تنظیمات</h1><div class="dm-muted">اطلاعات حساب و پیکربندی فعلی برنامه</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    with st.container(border=True):
+        st.subheader("حساب کاربری")
+        st.write(f'نام کاربری: **{user["username"]}**')
+        st.caption("اسناد و گفتگوهای شما بر اساس شناسه حساب کاربری تفکیک می‌شوند.")
+
+    with st.container(border=True):
+        st.subheader("موتور هوش مصنوعی")
+        st.write(f"مدل گفتگو: **{CHAT_MODEL}**")
+        st.caption("پاسخ‌گویی با مدل محلی Ollama انجام می‌شود.")
+        st.info("برای تغییر مدل یا آدرس سرویس، تنظیمات محیط اجرای برنامه را تغییر دهید.")
+
+    with st.container(border=True):
+        st.subheader("حریم خصوصی")
+        st.write("فایل‌ها و اطلاعات اسناد در پایگاه داده محلی برنامه نگهداری می‌شوند.")
+        st.caption("از پوشه داده‌های برنامه نسخه پشتیبان تهیه کنید و آن را در مخزن عمومی منتشر نکنید.")
+
+
 def show_dashboard():
     user = st.session_state.user
     user_id = user["id"]
 
     with st.sidebar:
-        st.title("DocuMind AI")
-        st.write(f"کاربر: {user['username']}")
-        st.button(
-            "خروج از حساب",
-            on_click=logout,
+        st.markdown("## DocuMind AI")
+        st.caption("دستیار هوشمند اسناد")
+        st.divider()
+        selected_page = st.radio(
+            "بخش‌های برنامه",
+            ["اسناد", "گفتگو", "تنظیمات"],
+            key="main_navigation",
+            label_visibility="collapsed",
         )
         st.divider()
-        st.caption("نسخه ۱.۰")
+        st.caption(f'حساب فعال: {user["username"]}')
         st.caption(f"مدل: {CHAT_MODEL}")
+        st.button("خروج از حساب", on_click=logout, use_container_width=True)
 
     notice = st.session_state.pop("notice", None)
     warnings = st.session_state.pop("notice_warn", None)
@@ -613,19 +692,13 @@ def show_dashboard():
     for warning in warnings or []:
         st.warning(warning)
 
-    library_tab, chat_tab = st.tabs(
-        [
-            "اسناد",
-            "گفتگو",
-        ],
-        on_change="rerun",
-    )
-
-    if library_tab.open:
+    if selected_page == "اسناد":
         show_library(user_id)
-
-    if chat_tab.open:
+    elif selected_page == "گفتگو":
         show_chat(user_id)
+    else:
+        show_settings(user)
+
 
 
 if st.session_state.user is None:
