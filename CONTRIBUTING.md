@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for considering a contribution to DocuMind AI. The project is currently in **Developer Mode** and remains experimental. Focused bug reports, documentation improvements, tests, and small maintainable changes are especially useful.
+Thank you for considering a contribution to DocuMind AI. The project is currently in **In Development** and remains experimental. Focused bug reports, documentation improvements, tests, and small maintainable changes are especially useful.
 
 ## Before you start
 
