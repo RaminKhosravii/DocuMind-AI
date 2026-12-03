@@ -451,10 +451,17 @@ def show_library(user_id):
                     st.caption(f'تعداد صفحات: {full_document["page_count"]}')
 
                 if file_data and full_document.get("file_type") == ".pdf":
-                    st.pdf(
-                        bytes(file_data),
-                        height=480,
-                    )
+                    try:
+                        st.pdf(
+                            bytes(file_data),
+                            height=480,
+                        )
+                    except st.errors.StreamlitAPIException:
+                        st.warning(
+                            "نمایشگر PDF نصب نیست. برای فعال‌سازی آن، وابستگی‌های پروژه را دوباره نصب کن:"
+                        )
+                        st.code('python -m pip install "streamlit[pdf]==1.66.1"', language="bash")
+                        st.caption("می‌توانی فایل اصلی PDF را از دکمه دانلود پایین همین بخش دریافت کنی.")
 
                 if extracted_text.strip():
                     st.text_area(
