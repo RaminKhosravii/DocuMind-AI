@@ -452,7 +452,6 @@ def show_library(user_id):
                     st.pdf(
                         bytes(file_data),
                         height=480,
-                        format="application/pdf",
                     )
 
                 if extracted_text.strip():
