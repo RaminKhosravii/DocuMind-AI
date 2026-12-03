@@ -151,25 +151,25 @@ small,.stCaption {{ color: var(--dm-muted) !important; }}
 }}
 
 /* Documents dashboard refresh */
-.dm-page-intro { margin-bottom: 1.1rem; }
-.dm-eyebrow { color: #a99cff; font-size: .82rem; font-weight: 700; letter-spacing: .04em; }
-.dm-upload-title { font-size: 1.08rem; font-weight: 700; color: #f5f3ff; margin-bottom: .25rem; }
-.dm-muted { color: #a6acc0; font-size: .9rem; }
-.dm-file-chip { display: inline-block; margin: .45rem .2rem 0 0; padding: .24rem .65rem; border: 1px solid rgba(155,137,255,.25); border-radius: 999px; color: #d9d2ff; background: rgba(124,103,230,.10); font-size: .78rem; }
-.dm-table-head { color: #9da6bb; font-size: .82rem; font-weight: 700; padding: .2rem .35rem .55rem; }
-.dm-doc-name { color: #f3f4fb; font-weight: 700; overflow-wrap: anywhere; }
-.dm-doc-meta { color: #929bb0; font-size: .78rem; }
-[data-testid="stSidebar"] [role="radiogroup"] { gap: .35rem; }
-[data-testid="stSidebar"] [role="radiogroup"] label { padding: .65rem .8rem; border-radius: 10px; border: 1px solid transparent; }
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: rgba(130,111,239,.16); border-color: rgba(153,137,255,.25); }
-[data-testid="stFileUploader"] section { min-height: 185px; justify-content: center; }
-[data-testid="stFileUploader"] section small { color: #a9a2c8 !important; }
-[data-testid="stVerticalBlockBorderWrapper"] { border-color: rgba(148,137,190,.18) !important; background: rgba(15,18,31,.72); border-radius: 15px; }
-[data-testid="stMain"] .stButton button { min-height: 40px; }
-@media (max-width: 700px) {
-  .dm-table-head { display: none; }
-  [data-testid="stFileUploader"] section { min-height: 150px; }
-}
+.dm-page-intro {{ margin-bottom: 1.1rem; }}
+.dm-eyebrow {{ color: #a99cff; font-size: .82rem; font-weight: 700; letter-spacing: .04em; }}
+.dm-upload-title {{ font-size: 1.08rem; font-weight: 700; color: #f5f3ff; margin-bottom: .25rem; }}
+.dm-muted {{ color: #a6acc0; font-size: .9rem; }}
+.dm-file-chip {{ display: inline-block; margin: .45rem .2rem 0 0; padding: .24rem .65rem; border: 1px solid rgba(155,137,255,.25); border-radius: 999px; color: #d9d2ff; background: rgba(124,103,230,.10); font-size: .78rem; }}
+.dm-table-head {{ color: #9da6bb; font-size: .82rem; font-weight: 700; padding: .2rem .35rem .55rem; }}
+.dm-doc-name {{ color: #f3f4fb; font-weight: 700; overflow-wrap: anywhere; }}
+.dm-doc-meta {{ color: #929bb0; font-size: .78rem; }}
+[data-testid="stSidebar"] [role="radiogroup"] {{ gap: .35rem; }}
+[data-testid="stSidebar"] [role="radiogroup"] label {{ padding: .65rem .8rem; border-radius: 10px; border: 1px solid transparent; }}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{ background: rgba(130,111,239,.16); border-color: rgba(153,137,255,.25); }}
+[data-testid="stFileUploader"] section {{ min-height: 185px; justify-content: center; }}
+[data-testid="stFileUploader"] section small {{ color: #a9a2c8 !important; }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ border-color: rgba(148,137,190,.18) !important; background: rgba(15,18,31,.72); border-radius: 15px; }}
+[data-testid="stMain"] .stButton button {{ min-height: 40px; }}
+@media (max-width: 700px) {{
+  .dm-table-head {{ display: none; }}
+  [data-testid="stFileUploader"] section {{ min-height: 150px; }}
+}}
 </style>
 """, unsafe_allow_html=True)
 
