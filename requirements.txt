@@ -1,5 +1,5 @@
 # Core application
-streamlit==1.66.1
+streamlit[pdf]==1.66.1
 requests==2.34.2
 
 # Document processing
