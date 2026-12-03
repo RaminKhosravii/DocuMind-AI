@@ -115,7 +115,7 @@ if not exist "%INSTALLER%" (
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sign_windows.ps1 -FilePath "%INSTALLER%"
 if errorlevel 1 goto :failed
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p='%INSTALLER%'; $h=(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant(); Set-Content -LiteralPath 'installer\output\SHA256SUMS.txt' -Value ($h + '  DocuMindAI-Setup-0.1.4.exe') -Encoding ascii; Write-Host ('SHA-256: ' + $h)"
+".build-venv\Scripts\python.exe" -c "import hashlib,pathlib; p=pathlib.Path(r'%INSTALLER%'); h=hashlib.sha256(p.read_bytes()).hexdigest(); pathlib.Path(r'installer\output\SHA256SUMS.txt').write_text(h + '  DocuMindAI-Setup-0.1.4.exe\n', encoding='ascii'); print('SHA-256: ' + h)"
 if errorlevel 1 goto :failed
 
 echo.
