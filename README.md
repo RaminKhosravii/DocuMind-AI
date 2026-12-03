@@ -74,37 +74,43 @@ Answers can still be incomplete or incorrect. Verify important conclusions again
 
 Other file types may be stored when accepted by the upload layer, but their text is not extracted.
 
-## Architecture
+## Project structure
 
-The repository keeps the Streamlit and desktop entry points at the root to preserve predictable imports for Streamlit, multiprocessing, and the Windows PyInstaller build. Supporting material is grouped by responsibility.
+The repository is organized by responsibility. Application entry points remain at the root to preserve the current Streamlit, Windows launcher, and PyInstaller build paths. Supporting documentation, tests, diagnostics, and packaging resources are grouped into dedicated directories.
 
 ```text
 DocuMind-AI/
 ├── .github/
-│   └── workflows/          # CI and Windows installer workflow
+│   └── workflows/              # CI checks and Windows installer automation
+├── archive/                    # Historical files kept for reference
 ├── assets/
-│   └── fonts/              # Bundled UI fonts and generated app icons
-├── docs/                   # Architecture, setup, testing, and user guides
-├── installer/              # Inno Setup installer definition
-├── scripts/                # Build and signing helpers
-├── tests/                  # Automated unit and security tests
+│   └── fonts/                  # Bundled interface fonts and app icons
+├── docs/                       # Persian guide, architecture, setup, testing, troubleshooting
+├── installer/                  # Inno Setup definition and installer resources
+├── scripts/                    # Build and signing helper scripts
+├── tests/                      # Automated unit and security tests
 ├── tools/
-│   └── diagnostics/        # Opt-in manual checks that contact local Ollama
-├── app.py                  # Streamlit application entry point
-├── desktop_launcher.py     # Windows desktop entry point
-├── ai_engine.py            # Retrieval and local model interaction
-├── database.py             # SQLite persistence and account-scoped operations
-├── file_processor.py       # Document text extraction
-├── security.py             # Upload validation and filename handling
-├── first_run_setup.py      # First-run local AI setup
-├── migrate_documents.py    # Interactive legacy-document ownership utility
-├── build_windows.bat       # Windows desktop build entry point
-├── pyproject.toml          # Python tooling configuration
-├── requirements.txt        # Runtime dependencies
-└── requirements-build.txt  # Windows packaging dependencies
+│   └── diagnostics/            # Optional manual Ollama and retrieval diagnostics
+├── app.py                      # Main Streamlit user interface
+├── desktop_launcher.py         # Windows desktop application launcher
+├── ai_engine.py                # Retrieval pipeline and local LLM interaction
+├── database.py                 # SQLite persistence and account-scoped data access
+├── file_processor.py           # Text extraction from supported document formats
+├── security.py                 # Upload validation and security utilities
+├── first_run_setup.py          # First-run Ollama and model setup
+├── migrate_documents.py        # Legacy document migration utility
+├── build_windows.bat           # Windows application and installer build
+├── pyproject.toml              # Python project and tooling configuration
+├── requirements.txt            # Runtime dependencies
+├── requirements-build.txt      # Windows packaging dependencies
+├── requirements-dev.txt        # Development and test dependencies
+├── CONTRIBUTING.md             # Contribution and pull-request guidelines
+├── SECURITY.md                 # Security vulnerability reporting policy
+├── LICENSE                     # MIT open-source license
+└── README.md                   # Project overview and quick start
 ```
 
-See [the architecture guide](docs/architecture.md) for module responsibilities and runtime flows.
+Runtime data such as local databases, uploaded documents, and generated files is created on the user's machine and is not part of the public source tree. For a more detailed explanation of each module and directory, see [the repository structure guide](docs/project-structure.md) and [the architecture guide](docs/architecture.md).
 
 ## Requirements
 
