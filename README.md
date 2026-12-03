@@ -114,21 +114,47 @@ Streamlit will print a local URL in the terminal, usually `http://localhost:8501
 
 ## Project structure
 
+The current `main` branch keeps the application modules and entry points in the repository root. Supporting resources are grouped by purpose. The tree below reflects the files and directories currently present on `main`.
+
 ```text
 DocuMind-AI/
+├── .github/
+│   └── workflows/
+│       └── windows-installer.yml # CI and Windows installer workflow
 ├── assets/
-│   └── fonts/              # Local UI fonts
-├── data/                   # Local runtime data (not committed)
-├── ai_engine.py            # Retrieval and Ollama response generation
-├── app.py                  # Streamlit user interface
-├── database.py             # SQLite persistence and user/document operations
-├── file_processor.py       # Document text extraction
-├── migrate_documents.py    # Database migration utility
-├── requirements.txt        # Python dependencies
-├── test_ai.py
-├── test_ai_engine.py
-└── test_rag.py
+│   └── fonts/                    # Vazirmatn UI font files
+├── docs/
+│   └── windows-installer.md      # Windows build and installer guide
+├── installer/
+│   └── DocuMindAI.iss            # Inno Setup installer definition
+├── scripts/
+│   ├── build_icon.py             # Application icon build helper
+│   └── sign_windows.ps1          # Windows signing helper
+├── tests/
+│   ├── test_database_security.py # Database security tests
+│   └── test_security.py           # Upload/security tests
+├── app.py                        # Main Streamlit application
+├── desktop_launcher.py            # Windows desktop launcher
+├── ai_engine.py                   # Retrieval and local Ollama integration
+├── database.py                    # SQLite persistence and user/document operations
+├── file_processor.py              # Document text extraction
+├── security.py                    # Upload validation and security utilities
+├── first_run_setup.py             # First-run local AI setup
+├── migrate_documents.py           # Database migration utility
+├── build_windows.bat              # Windows build orchestration
+├── requirements.txt               # Runtime dependencies
+├── requirements-build.txt         # Build dependencies
+├── test_ai.py                     # Manual AI connectivity check
+├── test_ai_engine.py              # Manual AI engine check
+├── test_rag.py                    # Manual retrieval check
+├── app_backup.py                  # Historical application backup
+├── LICENSE                        # MIT license
+└── README.md                      # Project overview and setup
 ```
+
+**Runtime data:** The `data/` directory and user databases/documents are created locally when the application runs. They are not part of the tracked source tree and must not be committed.
+
+> This diagram describes the current `main` branch. The separate development branch may contain a newer documentation and tooling layout; it will appear here only after those changes are merged.
 
 ## Privacy and security
 
