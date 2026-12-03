@@ -1,4 +1,5 @@
 import base64
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -419,7 +420,8 @@ def show_library(user_id):
         with st.container(border=True):
             row = st.columns([3.2, 1.1, 1.1, 1.5, 0.8], vertical_alignment="center")
             with row[0]:
-                st.markdown(f'<div class="dm-doc-name">{document["filename"]}</div>', unsafe_allow_html=True)
+                safe_filename = escape(str(document["filename"]))
+                st.markdown(f'<div class="dm-doc-name">{safe_filename}</div>', unsafe_allow_html=True)
                 st.markdown(
                     f'<div class="dm-doc-meta">{format_size(document["file_size"] or 0)}</div>',
                     unsafe_allow_html=True,
