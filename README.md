@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RaminKhosravii/DocuMind-AI"><img src="https://img.shields.io/badge/status-developer%20mode-8B5CF6?style=for-the-badge" alt="Developer Mode"></a>
+  <a href="https://github.com/RaminKhosravii/DocuMind-AI"><img src="https://img.shields.io/badge/status-in%20development-8B5CF6?style=for-the-badge" alt="In Development"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Streamlit-1.66-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Ollama-local%20inference-black?style=for-the-badge" alt="Ollama">
@@ -14,7 +14,7 @@
 
 DocuMind AI is an experimental, local-first document assistant. It extracts text from common office and text formats, stores documents in a local SQLite database, retrieves relevant passages, and uses a locally running language model through [Ollama](https://ollama.com/) to answer questions grounded in those passages.
 
-> **Project status: DEVELOPER MODE.** DocuMind AI is an experimental open-source project under active development. Interfaces, internal APIs, and setup procedures may change. It is not production-ready and has not undergone an independent security audit.
+> **Project status: IN DEVELOPMENT.** DocuMind AI is an experimental open-source project under active development. Interfaces, internal APIs, and setup procedures may change. It is not production-ready and has not undergone an independent security audit.
 
 ## Contents
 
