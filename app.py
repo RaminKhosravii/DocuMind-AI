@@ -1,7 +1,9 @@
+import base64
+from pathlib import Path
+
 import streamlit as st
 
-from pathlib import Path
-import base64
+from security import sanitize_filename, validate_upload
 
 from file_processor import extract_text, get_file_type
 from ai_engine import (
@@ -22,14 +24,15 @@ from database import (
     search_documents,
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+APP_ICON = BASE_DIR / "assets" / "documind.png"
+
 st.set_page_config(
     page_title="DocuMind AI",
-    page_icon="🧠",
+    page_icon=str(APP_ICON) if APP_ICON.is_file() else None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-BASE_DIR = Path(__file__).resolve().parent
 
 regular_font = BASE_DIR / "assets" / "fonts" / "Vazirmatn-Regular.woff2"
 bold_font = BASE_DIR / "assets" / "fonts" / "Vazirmatn-Bold.woff2"
@@ -92,6 +95,59 @@ h1 {{ font-size: 30px !important; font-weight: 700 !important; }}
 h2 {{ font-size: 25px !important; font-weight: 700 !important; }}
 h3 {{ font-size: 21px !important; font-weight: 700 !important; }}
 
+/* Professional DocuMind visual system */
+:root {{
+    color-scheme: dark;
+    --dm-border: rgba(148, 163, 184, .16);
+    --dm-muted: #9aa4b7;
+    --dm-accent: #8b7cf6;
+}}
+[data-testid="stAppViewContainer"] {{
+    background: radial-gradient(ellipse at 12% 0%, rgba(103,80,210,.13), transparent 34%), linear-gradient(180deg,#0b0d14 0%,#0e1220 100%);
+}}
+[data-testid="stHeader"] {{ background: rgba(11,13,20,.72); }}
+[data-testid="stMain"] > div {{ padding-top: 1.8rem; }}
+[data-testid="stSidebar"] {{ background: #0d111c; border-left: 1px solid var(--dm-border); }}
+[data-testid="stSidebar"] > div {{ padding: 1.35rem 1rem; }}
+[data-testid="stSidebar"] h1 {{ font-size: 1.35rem !important; letter-spacing: -.4px; }}
+h1,h2,h3 {{ color: #f4f5fb !important; letter-spacing: -.35px; }}
+p,label,[data-testid="stCaptionContainer"] {{ color: #c1c8d6; }}
+[data-testid="stMetric"] {{
+    background: linear-gradient(145deg,rgba(23,29,46,.96),rgba(17,21,34,.96));
+    border: 1px solid var(--dm-border); border-radius: 14px; padding: 15px 18px;
+}}
+[data-testid="stMetricLabel"] {{ color: var(--dm-muted) !important; }}
+[data-testid="stMetricValue"] {{ color: #f5f6fc !important; }}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {{ gap: 8px; border-bottom: 1px solid var(--dm-border); }}
+[data-testid="stTabs"] button[role="tab"] {{ border-radius: 9px 9px 0 0; padding: 10px 18px; color: #aeb7c9; font-weight: 600; }}
+[data-testid="stTabs"] button[aria-selected="true"] {{ color: #dcd7ff !important; border-bottom: 2px solid var(--dm-accent) !important; }}
+.stButton > button,.stFormSubmitButton > button,.stDownloadButton > button {{
+    border-radius: 10px; min-height: 42px; border: 1px solid var(--dm-border);
+    font-weight: 600; transition: border-color .18s ease,background .18s ease,transform .18s ease;
+}}
+.stButton > button:hover,.stDownloadButton > button:hover {{ border-color: rgba(139,124,246,.7); }}
+.stButton > button[kind="primary"],.stFormSubmitButton > button[kind="primary"] {{
+    background: linear-gradient(135deg,#8171f1,#6554d8); border: 1px solid rgba(184,174,255,.28); color: white;
+}}
+.stTextInput input,.stTextArea textarea,[data-testid="stChatInput"] textarea,[data-baseweb="select"] > div {{
+    background: #111725 !important; border: 1px solid var(--dm-border) !important;
+    border-radius: 10px !important; color: #f1f3fa !important;
+}}
+.stTextInput input:focus,.stTextArea textarea:focus {{ border-color: var(--dm-accent) !important; box-shadow: 0 0 0 1px var(--dm-accent) !important; }}
+[data-testid="stExpander"] {{ background: rgba(17,22,36,.82); border: 1px solid var(--dm-border); border-radius: 12px; margin-bottom: 9px; overflow: hidden; }}
+[data-testid="stExpander"] summary {{ font-weight: 600; }}
+[data-testid="stFileUploader"] section {{ background: rgba(17,22,36,.72); border: 1px dashed rgba(139,124,246,.42); border-radius: 13px; }}
+[data-testid="stChatMessage"] {{ background: rgba(19,25,40,.88); border: 1px solid var(--dm-border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }}
+[data-testid="stChatInput"] {{ border-color: rgba(139,124,246,.35) !important; border-radius: 13px !important; }}
+[data-testid="stAlert"] {{ border-radius: 11px; }}
+hr {{ border-color: var(--dm-border) !important; }}
+small,.stCaption {{ color: var(--dm-muted) !important; }}
+@media (max-width: 700px) {{
+    [data-testid="stMain"] > div {{ padding: 1rem .75rem 2rem; }}
+    h1 {{ font-size: 25px !important; }} h2 {{ font-size: 21px !important; }}
+    [data-testid="stMetric"] {{ padding: 11px 12px; }}
+    [data-testid="stTabs"] button[role="tab"] {{ padding: 9px 11px; }}
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -171,7 +227,6 @@ def show_auth_page():
             submitted = st.form_submit_button(
                 "ورود به حساب",
                 type="primary",
-                icon=":material/login:",
             )
 
             if submitted:
@@ -190,7 +245,7 @@ def show_auth_page():
                 key="register_username",
             )
             new_password = st.text_input(
-                "رمز عبور جدید (حداقل ۸ کاراکتر)",
+                "رمز عبور جدید (حداقل ۱۲ کاراکتر)",
                 type="password",
                 key="register_password",
             )
@@ -202,7 +257,6 @@ def show_auth_page():
             submitted = st.form_submit_button(
                 "ساخت حساب",
                 type="primary",
-                icon=":material/person_add:",
             )
 
             if submitted:
@@ -237,13 +291,13 @@ def show_library(user_id):
         "فایل‌های موردنظرت را انتخاب کن",
         type=None,
         accept_multiple_files=True,
+        max_upload_size=25,
         key=f"uploader_{st.session_state.uploader_nonce}",
     )
 
     if st.button(
         "ذخیره اسناد",
         type="primary",
-        icon=":material/save:",
     ):
         if not uploaded_files:
             st.warning("ابتدا حداقل یک فایل انتخاب کن.")
@@ -254,7 +308,7 @@ def show_library(user_id):
             for uploaded_file in uploaded_files:
                 try:
                     file_bytes = uploaded_file.getvalue()
-                    file_name = uploaded_file.name
+                    file_name, file_size = validate_upload(uploaded_file.name, file_bytes)
 
                     try:
                         content, page_count = extract_text(file_name, file_bytes)
@@ -270,7 +324,7 @@ def show_library(user_id):
                         user_id=user_id,
                         file_data=file_bytes,
                         file_type=get_file_type(file_name),
-                        file_size=len(file_bytes),
+                        file_size=file_size,
                     )
                     saved_count += 1
 
@@ -313,10 +367,10 @@ def show_library(user_id):
 
     for document in visible:
         expander = st.expander(
-    document_label(document),
-    on_change="rerun",
-    key=f"document_expander_{document['id']}"
-    )   
+            document_label(document),
+            on_change="rerun",
+            key=f"document_expander_{document['id']}",
+        )
 
         if expander.open:
             with expander:
@@ -363,13 +417,11 @@ def show_library(user_id):
                         ),
                         key=f"download_{document['id']}",
                         on_click="ignore",
-                        icon=":material/download:",
                     )
 
                 if st.button(
                     "حذف سند",
                     key=f"delete_{document['id']}",
-                    icon=":material/delete:",
                 ):
                     delete_document(document["id"], user_id)
                     st.session_state.notice = "سند حذف شد."
@@ -384,14 +436,14 @@ def show_chat(user_id):
 
         if st.session_state.get("chat_messages") and st.button(
             "پاک کردن گفتگو",
-            icon=":material/delete_sweep:",
         ):
             st.session_state.chat_messages = []
             st.session_state.pop("suggestion_pills", None)
             st.rerun()
 
     st.caption(
-    f"پاسخ‌ها با مدل محلی {CHAT_MODEL} و فقط از متن اسناد ساخته می‌شوند.")
+        f"پاسخ‌ها با مدل محلی {CHAT_MODEL} و فقط از متن اسناد ساخته می‌شوند."
+    )
 
     if not documents:
         st.info("ابتدا از زبانه اسناد یک فایل اضافه کن.")
@@ -547,7 +599,6 @@ def show_dashboard():
         st.button(
             "خروج از حساب",
             on_click=logout,
-            icon=":material/logout:",
         )
         st.divider()
         st.caption("نسخه ۱.۰")
@@ -564,8 +615,8 @@ def show_dashboard():
 
     library_tab, chat_tab = st.tabs(
         [
-            ":material/folder: اسناد",
-            ":material/chat: گفتگو",
+            "اسناد",
+            "گفتگو",
         ],
         on_change="rerun",
     )

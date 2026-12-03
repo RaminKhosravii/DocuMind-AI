@@ -1,15 +1,16 @@
 
+"""Document retrieval and local Ollama response generation."""
+
 import json
-import re
 import math
+import re
+
 import requests
 
 
-# ==================================================
-# 1. CONFIGURATION
-# ==================================================
-
-OLLAMA_BASE_URL = "http://localhost:11434"
+OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+OLLAMA_SESSION = requests.Session()
+OLLAMA_SESSION.trust_env = False
 
 CHAT_MODEL = "qwen3:1.7b"
 EMBEDDING_MODEL = "nomic-embed-text"
@@ -30,10 +31,6 @@ STOPWORDS = {
     "on", "for", "is", "what", "are", "was"
 }
 
-
-# ==================================================
-# 2. TEXT PROCESSING
-# ==================================================
 
 def normalize_text(text):
     """یکسان‌سازی متن فارسی و انگلیسی."""
@@ -110,10 +107,6 @@ def split_into_chunks(text):
     return chunks
 
 
-# ==================================================
-# 3. EMBEDDING ENGINE
-# ==================================================
-
 def get_embeddings(texts):
     """تبدیل متن به بردارهای معنایی با Ollama."""
 
@@ -152,7 +145,7 @@ def get_embeddings(texts):
             start:start + EMBEDDING_BATCH_SIZE
         ]
 
-        response = requests.post(
+        response = OLLAMA_SESSION.post(
             f"{OLLAMA_BASE_URL}/api/embed",
             json={
                 "model": EMBEDDING_MODEL,
@@ -218,10 +211,6 @@ def cosine_similarity(vector_a, vector_b):
 
     return dot / (norm_a * norm_b)
 
-
-# ==================================================
-# 4. LEXICAL SEARCH
-# ==================================================
 
 def lexical_scores(question, chunks):
     """امتیازدهی کلمه‌ای با وزن‌دهی IDF."""
@@ -312,10 +301,6 @@ def normalize_scores(scores):
         for score in scores
     ]
 
-
-# ==================================================
-# 5. HYBRID RETRIEVAL
-# ==================================================
 
 def rank_chunks(question, chunks, top_k=5):
     """ترکیب جست‌وجوی معنایی و کلمه‌ای."""
@@ -473,10 +458,6 @@ def retrieve_from_documents(
     ]
 
 
-# ==================================================
-# 6. CONVERSATION HISTORY
-# ==================================================
-
 def history_block(history):
 
     if not history:
@@ -515,10 +496,6 @@ def history_block(history):
     )
 
 
-# ==================================================
-# 7. PROMPT ENGINE
-# ==================================================
-
 def normalize_chunks(chunks):
 
     normalized = []
@@ -539,7 +516,6 @@ def normalize_chunks(chunks):
         )
 
     return normalized
-
 
 
 def build_prompt(question, chunks, history=None):
@@ -587,12 +563,6 @@ def build_prompt(question, chunks, history=None):
 """
 
 
-
-# ==================================================
-# 8. AI STREAMING
-# ==================================================
-
-
 def stream_answer(question, chunks, history=None):
     """تولید تدریجی پاسخ با Ollama و Qwen3."""
 
@@ -613,7 +583,7 @@ def stream_answer(question, chunks, history=None):
     )
 
     try:
-        with requests.post(
+        with OLLAMA_SESSION.post(
             f"{OLLAMA_BASE_URL}/api/chat",
             json={
                 "model": CHAT_MODEL,
@@ -671,11 +641,6 @@ def stream_answer(question, chunks, history=None):
     except (KeyError, ValueError, TypeError):
         yield "پاسخ دریافتی از هوش مصنوعی معتبر نیست."
 
-
-
-# ==================================================
-# 9. MAIN AI FUNCTION
-# ==================================================
 
 def ask_ai(
     question,
