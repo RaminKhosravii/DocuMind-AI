@@ -154,7 +154,7 @@ DocuMind-AI/
 
 **Runtime data:** The `data/` directory and user databases/documents are created locally when the application runs. They are not part of the tracked source tree and must not be committed.
 
-> This diagram describes the current `main` branch. The separate development branch may contain a newer documentation and tooling layout; it will appear here only after those changes are merged.
+> This diagram reflects the current `main` branch. The `feature/documents-dashboard-redesign` changes have already been merged into `main`.
 
 ## Privacy and security
 
