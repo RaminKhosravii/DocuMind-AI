@@ -166,7 +166,6 @@ DocuMind-AI/
 - Ollama communication is restricted to loopback (`127.0.0.1`) and bypasses inherited system proxy settings.
 - If sensitive data was ever committed to a public repository, deleting the file in a later commit does **not** remove it from Git history. Treat it as exposed and follow GitHub's guidance for sensitive data removal.
 
-
 ## Windows desktop installer
 
 DocuMind AI includes a Windows desktop packaging target. The installed program opens in its own application window using Microsoft Edge WebView2; users do not need to open a browser manually. The setup package includes the Python application and its runtime libraries. On first launch, a guided setup checks for Ollama, downloads and verifies the official Ollama Windows installer if needed, installs it for the current user, starts its local API, and downloads the required `qwen3:1.7b` and `nomic-embed-text` models with progress feedback. Python and VS Code are not required on the target PC.
@@ -218,6 +217,22 @@ Open **Actions → Build Windows installer → Run workflow** to create a downlo
 - [ ] Page-level source references
 - [ ] Improved automated test coverage
 - [ ] Optional web application and synchronization
+
+## Automated testing
+
+Run the automated test suite from the repository root after installing the project dependencies:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Check Python source files for syntax and compilation errors with:
+
+```powershell
+python -m compileall -q .
+```
+
+The Windows installer GitHub Actions workflow runs both verification commands twice before building the installer. These checks validate the tests and Python compilation; they do not replace a manual Windows smoke test of login, document upload/download, Ollama connectivity, and installer behavior.
 
 ## Contributing
 
