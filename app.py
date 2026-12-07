@@ -475,15 +475,29 @@ def show_library(user_id):
                     st.info("متنی از این فایل استخراج نشده است.")
 
                 if file_data:
-                    st.download_button(
-                        label="دانلود فایل اصلی",
-                        data=bytes(file_data),
-                        file_name=full_document["filename"],
-                        mime=MIME_TYPES.get(full_document["file_type"], "application/octet-stream"),
-                        key=f"download_{document['id']}",
-                        on_click="ignore",
-                        use_container_width=False,
-                    )
+                    # Do not emit a download link during normal library rendering.
+                    # Streamlit executes expander contents even while the expander is
+                    # collapsed, and download managers may inspect rendered links.
+                    download_ready_key = f"download_ready_{document['id']}"
+
+                    if not st.session_state.get(download_ready_key, False):
+                        if st.button(
+                            "نمایش گزینه دانلود",
+                            key=f"prepare_download_{document['id']}",
+                            help="برای جلوگیری از شروع ناخواسته دانلود، ابتدا این گزینه را فعال کن.",
+                        ):
+                            st.session_state[download_ready_key] = True
+                            st.rerun()
+                    else:
+                        st.download_button(
+                            label="دانلود فایل اصلی",
+                            data=bytes(file_data),
+                            file_name=full_document["filename"],
+                            mime=MIME_TYPES.get(full_document["file_type"], "application/octet-stream"),
+                            key=f"download_{document['id']}",
+                            on_click="ignore",
+                            use_container_width=False,
+                        )
 
 
 
