@@ -1,6 +1,14 @@
 # DocuMind AI
 
 <p align="center">
+  <img src="assets/banner.svg" alt="DocuMind AI — Your documents. Your knowledge." width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/logo.svg" alt="DocuMind AI logo" width="88">
+</p>
+
+<p align="center">
   <strong>A local-first AI assistant for understanding and searching documents.</strong>
 </p>
 
