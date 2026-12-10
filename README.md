@@ -1,16 +1,19 @@
-# DocuMind AI
-
 <p align="center">
   <img src="assets/banner.svg" alt="DocuMind AI — Your documents. Your knowledge." width="100%">
 </p>
 
-<p align="center">
-  <img src="assets/logo.svg" alt="DocuMind AI logo" width="88">
-</p>
-
-<p align="center">
-  <strong>A local-first AI assistant for understanding and searching documents.</strong>
-</p>
+<table>
+  <tr>
+    <td width="96" align="center" valign="middle">
+      <img src="assets/logo.svg" alt="DocuMind AI logo" width="72">
+    </td>
+    <td valign="middle">
+      <h1>DocuMind AI</h1>
+      <strong>A local-first AI assistant for understanding and searching documents.</strong><br>
+      <sub>Private document intelligence · Local inference · Retrieval-augmented answers</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <a href="https://github.com/RaminKhosravii/DocuMind-AI"><img src="https://img.shields.io/badge/status-active%20development-8B5CF6?style=for-the-badge" alt="Active development"></a>
