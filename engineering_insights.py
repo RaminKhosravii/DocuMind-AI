@@ -17,7 +17,7 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("voltage", re.compile(r"(?<!\w)(\d+(?:[.,]\d+)?)\s*(kV|V)\b", re.I)),
     ("nominal_diameter", re.compile(r"\bDN\s*[-:]?\s*(\d+(?:[.,]\d+)?)\b", re.I)),
     ("cable_size", re.compile(r"\b(\d{1,3})\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(?:mm\s*[²2]|mm2)\b", re.I)),
-    ("equipment_tag", re.compile(r"\b[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}[-_/]?[A-Z0-9]{0,8}\b", re.I)),
+    ("equipment_tag", re.compile(r"\b(?=[A-Z0-9_/-]*\d)[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}(?:[-_/]?[A-Z0-9]{1,8})?\b", re.I)),
 )
 
 
@@ -55,7 +55,7 @@ def analyze_workbook_quality(workbook_analysis: dict[str, Any]) -> dict[str, Any
     """Report repeated tag-like values and cached Excel formula errors."""
     occurrences: dict[str, list[dict[str, str]]] = defaultdict(list)
     formula_errors: list[dict[str, str]] = []
-    tag_pattern = re.compile(r"^(?=[A-Z0-9_/-]*\\d)[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}(?:[-_/]?[A-Z0-9]{1,8})?$", re.I)
+    tag_pattern = re.compile(r"^(?=[A-Z0-9_/-]*\d)[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}(?:[-_/]?[A-Z0-9]{1,8})?$", re.I)
     for sheet in workbook_analysis.get("sheets", []):
         sheet_name = str(sheet.get("name", ""))
         for line in str(sheet.get("content", "")).splitlines():
