@@ -13,6 +13,11 @@ from engineering_analysis import (
     analyze_excel_schedule,
     compare_drawing_with_workbook,
 )
+from engineering_insights import (
+    analyze_workbook_quality,
+    compare_engineering_markers,
+    extract_engineering_markers,
+)
 from ai_engine import (
     CHAT_MODEL,
     retrieve_from_documents,
@@ -720,7 +725,20 @@ def show_engineering_analysis():
             except Exception as error:
                 st.error(f"Excel: {error}")
 
-        report = {"pdf": pdf_result, "excel": excel_result, "comparison": None}
+        markers = extract_engineering_markers(pdf_result["text"]) if pdf_result else None
+        workbook_quality = analyze_workbook_quality(excel_result) if excel_result else None
+        marker_comparison = (
+            compare_engineering_markers(markers, excel_result)
+            if markers and excel_result else None
+        )
+        report = {
+            "pdf": pdf_result,
+            "excel": excel_result,
+            "comparison": None,
+            "engineering_markers": markers,
+            "workbook_quality": workbook_quality,
+            "marker_comparison": marker_comparison,
+        }
         if pdf_result:
             st.subheader("نتیجه نقشه PDF")
             c1, c2, c3 = st.columns(3)
@@ -735,6 +753,10 @@ def show_engineering_analysis():
                 st.text(pdf_result["text"] or "متنی استخراج نشد.")
             with st.expander("جزئیات صفحات"):
                 st.dataframe(pdf_result["pages"], use_container_width=True)
+            if markers:
+                st.subheader("مشخصات و الگوهای متنی شناسایی‌شده")
+                st.caption(markers["warning"])
+                st.dataframe(markers["items"], use_container_width=True)
 
         if excel_result:
             st.subheader("نتیجه فایل Excel")
@@ -751,6 +773,21 @@ def show_engineering_analysis():
                         st.write("فرمول‌ها:")
                         st.dataframe(sheet["formulas"], use_container_width=True)
                     st.text(sheet["content"] or "محتوای متنی ندارد.")
+            if workbook_quality:
+                st.subheader("کنترل کیفیت اولیه Excel")
+                q1, q2 = st.columns(2)
+                q1.metric("شناسه‌های تکراری احتمالی", workbook_quality["duplicate_tag_count"])
+                q2.metric("خطاهای ذخیره‌شده فرمول", workbook_quality["formula_error_count"])
+                st.caption(workbook_quality["warning"])
+                if workbook_quality["duplicate_tags"]:
+                    with st.expander("شناسه‌های تکراری"):
+                        st.dataframe(
+                            [entry for group in workbook_quality["duplicate_tags"] for entry in group],
+                            use_container_width=True,
+                        )
+                if workbook_quality["formula_errors"]:
+                    with st.expander("خطاهای فرمول"):
+                        st.dataframe(workbook_quality["formula_errors"], use_container_width=True)
 
         if pdf_result and excel_result:
             comparison = compare_drawing_with_workbook(pdf_result, excel_result)
@@ -764,6 +801,11 @@ def show_engineering_analysis():
                 st.dataframe(comparison["matched_values"], use_container_width=True)
             with st.expander("مقادیر پیدا‌نشده"):
                 st.dataframe(comparison["values_not_found_in_drawing_text"], use_container_width=True)
+            if marker_comparison:
+                st.subheader("تطبیق مشخصات استخراج‌شده با Excel")
+                st.metric("موارد دارای تطبیق", marker_comparison["matched_count"])
+                st.caption(marker_comparison["warning"])
+                st.dataframe(marker_comparison["items"], use_container_width=True)
 
         st.download_button("دریافت گزارش تحلیل (JSON)", data=json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8"), file_name="documind-engineering-report.json", mime="application/json")
 
