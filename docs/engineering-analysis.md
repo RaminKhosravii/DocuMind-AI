@@ -38,3 +38,17 @@ quality.
 - The module does not validate real-world dimensions, electrical ratings,
   code compliance, quantities or safety-critical engineering decisions.
 - Review the original drawing and workbook before acting on any report.
+
+## Text-based engineering insights
+
+The analysis page also scans extracted PDF text for common visible patterns:
+- Dimension-like strings (for example, 1200x600 mm)
+- Diameter and nominal pipe diameter markers (Ø25, DN50)
+- Voltage strings (230V, 11kV)
+- Cable-size strings and equipment-tag-like identifiers
+
+For Excel schedules it flags repeated tag-like values and cached formula errors,
+then cross-references exact normalized marker strings with workbook cells and
+shows matching sheet/cell locations. These are review hints, not design rules:
+repeated tags may be intentional, and text extraction may miss rotated, raster,
+fragmented or symbol-based labels. Formula values are not recalculated.
