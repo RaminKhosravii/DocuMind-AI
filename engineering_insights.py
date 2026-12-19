@@ -55,7 +55,7 @@ def analyze_workbook_quality(workbook_analysis: dict[str, Any]) -> dict[str, Any
     """Report repeated tag-like values and cached Excel formula errors."""
     occurrences: dict[str, list[dict[str, str]]] = defaultdict(list)
     formula_errors: list[dict[str, str]] = []
-    tag_pattern = re.compile(r"^[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}[-_/]?[A-Z0-9]{0,8}$", re.I)
+    tag_pattern = re.compile(r"^(?=[A-Z0-9_/-]*\\d)[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}(?:[-_/]?[A-Z0-9]{1,8})?$", re.I)
     for sheet in workbook_analysis.get("sheets", []):
         sheet_name = str(sheet.get("name", ""))
         for line in str(sheet.get("content", "")).splitlines():
