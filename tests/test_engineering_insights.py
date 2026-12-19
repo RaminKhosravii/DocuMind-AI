@@ -14,6 +14,7 @@ class EngineeringInsightsTests(unittest.TestCase):
         self.assertIn("1200x600 mm", values)
         self.assertIn("230V", values)
         self.assertIn("PANEL-01", values)
+        self.assertNotIn("ROOM", values)
         self.assertIn("DN50", values)
         self.assertIn("Ø25mm", values)
 
