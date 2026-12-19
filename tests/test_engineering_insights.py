@@ -20,7 +20,7 @@ class EngineeringInsightsTests(unittest.TestCase):
     def test_workbook_quality_detects_duplicate_tags_and_formula_errors(self):
         workbook = {"sheets": [{
             "name": "Items",
-            "content": "A2=PANEL-01 | B2=230V\\nA3=PANEL-01",
+            "content": "A2=PANEL-01 | B2=230V\nA3=PANEL-01",
             "formulas": [{"cell": "C2", "formula": "=1/0", "cached_value": "#DIV/0!"}],
         }]}
         result = analyze_workbook_quality(workbook)
