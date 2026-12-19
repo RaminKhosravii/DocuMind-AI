@@ -32,6 +32,7 @@ DocuMind AI is an experimental document assistant built with Python and Streamli
 - **Local-first workflow:** documents and application data are stored in a local SQLite database.
 - **Document ingestion:** upload and manage documents through a Streamlit interface.
 - **Text extraction:** PDF, DOCX, XLSX, PPTX, TXT, Markdown, CSV, RTF, and LOG.
+- **Engineering analysis (initial):** page-level PDF drawing text/vector metadata, Excel workbook structure and formula inspection, and explainable text-presence comparison.
 - **AI-assisted Q&A:** ask questions about one document or a collection of documents.
 - **Retrieval-augmented answers:** retrieve relevant text passages before generating an answer.
 - **Local inference:** communicate with an Ollama model through its local HTTP API.
@@ -135,6 +136,7 @@ DocuMind-AI/
 ├── assets/
 │   └── fonts/                    # Vazirmatn UI font files
 ├── docs/
+│   ├── engineering-analysis.md  # PDF drawing and Excel analysis guide
 │   └── windows-installer.md      # Windows build and installer guide
 ├── installer/
 │   └── DocuMindAI.iss            # Inno Setup installer definition
@@ -149,11 +151,13 @@ DocuMind-AI/
 ├── ai_engine.py                   # Retrieval and local Ollama integration
 ├── database.py                    # SQLite persistence and user/document operations
 ├── file_processor.py              # Document text extraction
+├── engineering_analysis.py        # PDF drawing and Excel schedule analysis
 ├── security.py                    # Upload validation and security utilities
 ├── first_run_setup.py             # First-run local AI setup
 ├── migrate_documents.py           # Database migration utility
 ├── build_windows.bat              # Windows build orchestration
 ├── requirements.txt               # Runtime dependencies
+├── requirements-engineering-ocr.txt # Optional OCR dependencies
 ├── requirements-build.txt         # Build dependencies
 ├── test_ai.py                     # Manual AI connectivity check
 ├── test_ai_engine.py              # Manual AI engine check
@@ -225,7 +229,9 @@ Open **Actions → Build Windows installer → Run workflow** to create a downlo
 - [ ] Persistent embedding cache
 - [ ] Multi-step question decomposition and retrieval
 - [ ] Evidence validation and answer-quality evaluation
-- [ ] Page-level source references
+- [x] Page-level PDF drawing extraction metadata
+- [ ] CAD symbol/block recognition and semantic drawing interpretation
+- [ ] Page-level source references in generated AI answers
 - [ ] Improved automated test coverage
 - [ ] Optional web application and synchronization
 

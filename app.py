@@ -1,4 +1,5 @@
 import base64
+import json
 from html import escape
 from pathlib import Path
 
@@ -7,6 +8,11 @@ import streamlit as st
 from security import sanitize_filename, validate_upload
 
 from file_processor import extract_text, get_file_type
+from engineering_analysis import (
+    analyze_pdf_drawing,
+    analyze_excel_schedule,
+    compare_drawing_with_workbook,
+)
 from ai_engine import (
     CHAT_MODEL,
     retrieve_from_documents,
@@ -686,6 +692,82 @@ def show_settings(user):
         st.caption("از پوشه داده‌های برنامه نسخه پشتیبان تهیه کنید و آن را در مخزن عمومی منتشر نکنید.")
 
 
+
+def show_engineering_analysis():
+    st.title("تحلیل اسناد مهندسی")
+    st.caption("استخراج متن و ساختار قابل‌خواندن از نقشه‌های PDF و فایل‌های Excel، به‌همراه بررسی تطبیق متنی اطلاعات.")
+    st.info("این بخش نسخه اولیه تحلیل مهندسی است. تشخیص معنای نمادها، بلوک‌های CAD و اعتبارسنجی ابعاد واقعی هنوز انجام نمی‌شود.")
+    pdf_file = st.file_uploader("نقشه PDF خروجی AutoCAD", type=["pdf"], key="engineering_pdf")
+    excel_file = st.file_uploader("جدول تجهیزات یا مقادیر Excel", type=["xlsx"], key="engineering_xlsx")
+    use_ocr = st.checkbox("تلاش برای OCR صفحات تصویری (نیازمند نصب Tesseract و pytesseract)", value=False)
+    ocr_language = st.text_input("زبان OCR", value="eng", help="برای مثال eng یا fas+eng")
+
+    if st.button("تحلیل فایل‌ها", type="primary", disabled=not (pdf_file or excel_file)):
+        pdf_result = None
+        excel_result = None
+        if pdf_file:
+            try:
+                pdf_bytes = pdf_file.getvalue()
+                validate_upload(pdf_file.name, pdf_bytes)
+                pdf_result = analyze_pdf_drawing(pdf_bytes, ocr=use_ocr, ocr_language=ocr_language.strip() or "eng")
+            except Exception as error:
+                st.error(f"PDF: {error}")
+        if excel_file:
+            try:
+                excel_bytes = excel_file.getvalue()
+                validate_upload(excel_file.name, excel_bytes)
+                excel_result = analyze_excel_schedule(excel_bytes)
+            except Exception as error:
+                st.error(f"Excel: {error}")
+
+        report = {"pdf": pdf_result, "excel": excel_result, "comparison": None}
+        if pdf_result:
+            st.subheader("نتیجه نقشه PDF")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("تعداد صفحات", pdf_result["page_count"])
+            c2.metric("اشیای برداری", pdf_result["total_vector_objects"])
+            c3.metric("تصاویر تعبیه‌شده", pdf_result["total_embedded_images"])
+            if pdf_result["likely_scanned_pages"]:
+                st.warning("صفحات احتمالاً اسکن‌شده: " + ", ".join(map(str, pdf_result["likely_scanned_pages"])))
+            if pdf_result.get("ocr_error"):
+                st.warning(f"OCR اجرا نشد: {pdf_result['ocr_error']}")
+            with st.expander("متن استخراج‌شده از نقشه", expanded=True):
+                st.text(pdf_result["text"] or "متنی استخراج نشد.")
+            with st.expander("جزئیات صفحات"):
+                st.dataframe(pdf_result["pages"], use_container_width=True)
+
+        if excel_result:
+            st.subheader("نتیجه فایل Excel")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("تعداد برگه‌ها", excel_result["sheet_count"])
+            c2.metric("سلول‌های دارای مقدار", excel_result["total_non_empty_cells"])
+            c3.metric("فرمول‌ها", excel_result["total_formulas"])
+            for sheet in excel_result["sheets"]:
+                with st.expander(f"برگه: {sheet['name']} ({sheet['state']})"):
+                    st.caption(f"{sheet['rows']} ردیف · {sheet['columns']} ستون · {sheet['non_empty_cells']} سلول غیرخالی")
+                    if sheet["merged_ranges"]:
+                        st.write("سلول‌های ادغام‌شده:", ", ".join(sheet["merged_ranges"]))
+                    if sheet["formulas"]:
+                        st.write("فرمول‌ها:")
+                        st.dataframe(sheet["formulas"], use_container_width=True)
+                    st.text(sheet["content"] or "محتوای متنی ندارد.")
+
+        if pdf_result and excel_result:
+            comparison = compare_drawing_with_workbook(pdf_result, excel_result)
+            report["comparison"] = comparison
+            st.subheader("مقایسه نقشه و Excel")
+            c1, c2 = st.columns(2)
+            c1.metric("مقادیر پیدا‌شده در متن نقشه", comparison["matched_count"])
+            c2.metric("مقادیر پیدا‌نشده در متن نقشه", comparison["not_found_count"])
+            st.warning(comparison["warning"])
+            with st.expander("مقادیر تطبیق‌یافته"):
+                st.dataframe(comparison["matched_values"], use_container_width=True)
+            with st.expander("مقادیر پیدا‌نشده"):
+                st.dataframe(comparison["values_not_found_in_drawing_text"], use_container_width=True)
+
+        st.download_button("دریافت گزارش تحلیل (JSON)", data=json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8"), file_name="documind-engineering-report.json", mime="application/json")
+
+
 def show_dashboard():
     user = st.session_state.user
     user_id = user["id"]
@@ -696,7 +778,7 @@ def show_dashboard():
         st.divider()
         selected_page = st.radio(
             "بخش‌های برنامه",
-            ["اسناد", "گفتگو", "تنظیمات"],
+            ["اسناد", "گفتگو", "تحلیل مهندسی", "تنظیمات"],
             key="main_navigation",
             label_visibility="collapsed",
         )
@@ -718,6 +800,8 @@ def show_dashboard():
         show_library(user_id)
     elif selected_page == "گفتگو":
         show_chat(user_id)
+    elif selected_page == "تحلیل مهندسی":
+        show_engineering_analysis()
     else:
         show_settings(user)
 
