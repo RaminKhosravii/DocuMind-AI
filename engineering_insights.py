@@ -12,18 +12,18 @@ from typing import Any
 
 
 _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("dimension", re.compile(r"(?<!\\w)(\\d+(?:[.,]\\d+)?)\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?))?\\s*(mm|cm|m)?\\b", re.I)),
-    ("diameter", re.compile(r"(?:Ø|⌀|DIA\\.?\\s*)(\\d+(?:[.,]\\d+)?)\\s*(mm|cm|m)?\\b", re.I)),
-    ("voltage", re.compile(r"(?<!\\w)(\\d+(?:[.,]\\d+)?)\\s*(kV|V)\\b", re.I)),
-    ("nominal_diameter", re.compile(r"\\bDN\\s*[-:]?\\s*(\\d+(?:[.,]\\d+)?)\\b", re.I)),
-    ("cable_size", re.compile(r"\\b(\\d{1,3})\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:mm\\s*[²2]|mm2)\\b", re.I)),
-    ("equipment_tag", re.compile(r"\\b[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}[-_/]?[A-Z0-9]{0,8}\\b", re.I)),
+    ("dimension", re.compile(r"(?<!\w)(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*(\d+(?:[.,]\d+)?))?\s*(mm|cm|m)?\b", re.I)),
+    ("diameter", re.compile(r"(?:Ø|⌀|DIA\.?\s*)(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?\b", re.I)),
+    ("voltage", re.compile(r"(?<!\w)(\d+(?:[.,]\d+)?)\s*(kV|V)\b", re.I)),
+    ("nominal_diameter", re.compile(r"\bDN\s*[-:]?\s*(\d+(?:[.,]\d+)?)\b", re.I)),
+    ("cable_size", re.compile(r"\b(\d{1,3})\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*(?:mm\s*[²2]|mm2)\b", re.I)),
+    ("equipment_tag", re.compile(r"\b[A-Z]{1,8}[-_/]?[A-Z0-9]{1,12}[-_/]?[A-Z0-9]{0,8}\b", re.I)),
 )
 
 
 def _normalize(value: Any) -> str:
     text = unicodedata.normalize("NFKC", str(value or "")).casefold()
-    return re.sub(r"[^\\w]+", "", text.replace("ي", "ی").replace("ك", "ک"), flags=re.UNICODE)
+    return re.sub(r"[^\w]+", "", text.replace("ي", "ی").replace("ك", "ک"), flags=re.UNICODE)
 
 
 def extract_engineering_markers(text: str) -> dict[str, Any]:
@@ -40,7 +40,7 @@ def extract_engineering_markers(text: str) -> dict[str, Any]:
             found.append({
                 "type": category,
                 "value": raw,
-                "context": (text[max(0, match.start()-45):min(len(text), match.end()+45)]).replace("\\n", " "),
+                "context": (text[max(0, match.start()-45):min(len(text), match.end()+45)]).replace("\n", " "),
             })
     return {
         "items": found,
