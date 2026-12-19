@@ -32,7 +32,7 @@ DocuMind AI is an experimental document assistant built with Python and Streamli
 - **Local-first workflow:** documents and application data are stored in a local SQLite database.
 - **Document ingestion:** upload and manage documents through a Streamlit interface.
 - **Text extraction:** PDF, DOCX, XLSX, PPTX, TXT, Markdown, CSV, RTF, and LOG.
-- **Engineering analysis (initial):** page-level PDF drawing text/vector metadata, Excel workbook structure and formula inspection, and explainable text-presence comparison.
+- **Engineering analysis:** PDF drawing text/vector metadata, optional OCR, text-pattern extraction for dimensions/diameters/voltage/cable sizes/equipment tags, Excel formula and duplicate-tag checks, and drawing-to-schedule cross-referencing.
 - **AI-assisted Q&A:** ask questions about one document or a collection of documents.
 - **Retrieval-augmented answers:** retrieve relevant text passages before generating an answer.
 - **Local inference:** communicate with an Ollama model through its local HTTP API.
